@@ -1,0 +1,20 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+.DS_Store
+Thumbs.db
+
+# sample data and outputs (do not commit customer files)
+samples/
+*_out/
+*.lpk
+*.lpkx
+*.mpk
+*.mpkx
+*.gdb/
+
+# private setup notes for the owner
+REPO_SETUP.zh.md
