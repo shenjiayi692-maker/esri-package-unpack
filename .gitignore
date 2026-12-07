@@ -18,3 +18,7 @@ samples/
 
 # private setup notes for the owner
 REPO_SETUP.zh.md
+
+# build output
+dist/
+build/

@@ -57,6 +57,30 @@ A "zipped .gdb" is simply a `.zip` file that contains a `something.gdb` folder.
    ogrinfo -ro -so "commondata/my data/My Data.gdb"
    ```
 
+## Install
+
+```sh
+pip install esri-package-unpack
+```
+
+This installs the `esri-unpack` command (Python 3.9 or newer, no Python dependencies). It also
+needs two external programs on your `PATH`, which pip cannot install:
+
+- **7-Zip** (`7z`, `7zz` or `7za`) to extract `.lpk/.lpkx/.mpk/.mpkx`: Windows
+  [7-Zip](https://www.7-zip.org/), macOS `brew install sevenzip`, Linux `apt install 7zip` (or
+  `p7zip-full`). Without it, `pip install "esri-package-unpack[py7zr]"` adds the pure-Python
+  `py7zr` extractor instead.
+- **GDAL** (`ogr2ogr` and `ogrinfo`) to list and convert layers: comes with [QGIS](https://qgis.org),
+  or `brew install gdal` / `apt install gdal-bin` / `conda install -c conda-forge gdal`. If it is
+  installed but not on `PATH`, pass `--gdal-dir`.
+
+```sh
+esri-unpack --list "My Layer Package.lpk"
+esri-unpack "My Layer Package.lpk" -f shp
+```
+
+You can also skip pip and run the single file directly: `python esri_unpack.py ...` (examples below).
+
 ## The script
 
 `esri_unpack.py` needs Python 3.9 or newer and nothing outside the standard library, plus two
@@ -156,7 +180,7 @@ the same limitations as listed above.
 
 ## License and trademarks
 
-MIT License, see [LICENSE](LICENSE).
+MIT License, see [LICENSE](https://github.com/shenjiayi692-maker/esri-package-unpack/blob/main/LICENSE).
 
 This project is not affiliated with, endorsed by or sponsored by Esri. Esri, ArcGIS, ArcMap and
 ArcGIS Pro are trademarks or registered trademarks of Esri. File format names are used only to

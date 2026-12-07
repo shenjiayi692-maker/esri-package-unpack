@@ -409,9 +409,15 @@ def describe(disc: Discovery) -> None:
             print(f"  - {layer.name}  [{'; '.join(bits)}]")
 
 
+def _prog_name() -> str:
+    """'esri-unpack' when installed with pip, 'esri_unpack.py' when run as a script."""
+    name = os.path.basename(sys.argv[0]) if sys.argv and sys.argv[0] else ""
+    return "esri-unpack" if name.startswith("esri-unpack") else "esri_unpack.py"
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
-        prog="esri_unpack.py",
+        prog=_prog_name(),
         description="Unpack Esri .lpk/.lpkx/.mpk/.mpkx packages or a zipped .gdb and convert "
                     "the vector layers with GDAL. Not affiliated with Esri.",
     )
