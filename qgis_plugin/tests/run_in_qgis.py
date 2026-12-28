@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import unicodedata
 import zipfile
 from pathlib import Path
 
@@ -159,7 +160,17 @@ check("version order", sorted(["p30", "v108", "v10", "p20", "v101"], key=unpack.
 package = work / "Wells & parcels.lpk"
 packed = pack(tree, package, tools)
 check("made a 7-Zip package", packed)
-expected = sorted(str(p.relative_to(tree)) for p in tree.rglob("*") if p.is_file())
+
+
+def contents(root):
+    """Relative path -> bytes. macOS may write accents in names in decomposed form."""
+    return {
+        unicodedata.normalize("NFC", p.relative_to(root).as_posix()): p.read_bytes()
+        for p in root.rglob("*") if p.is_file()
+    }
+
+
+expected = contents(tree)
 for name, present in tools.items():
     if not present:
         print("skip", name)
@@ -167,9 +178,9 @@ for name, present in tools.items():
     dest = Path(tempfile.mkdtemp(dir=work))
     try:
         used = unpack.extract(package, dest, [name])
-        got = sorted(str(p.relative_to(dest)) for p in dest.rglob("*") if p.is_file())
-        same = got == expected and all((dest / p).read_bytes() == (tree / p).read_bytes() for p in got)
-        check(f"unpack with {name}", used == name and same, f"{len(got)} files")
+        got = contents(dest)
+        wrong = sorted(set(got) ^ set(expected)) or [k for k in got if got[k] != expected[k]]
+        check(f"unpack with {name}", used == name and not wrong, f"{len(got)} files" + (f", wrong: {wrong[:3]}" if wrong else ""))
     except unpack.UnpackError as exc:
         check(f"unpack with {name}", False, str(exc))
 
