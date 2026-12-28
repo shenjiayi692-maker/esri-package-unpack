@@ -41,7 +41,7 @@ jobs:
           call "%Q%\bin\python-qgis-ltr.bat" qgis_plugin\tests\run_in_qgis.py
 
   macos:
-    runs-on: macos-latest
+    runs-on: macos-15
     env:
       QT_QPA_PLATFORM: offscreen
     steps:
