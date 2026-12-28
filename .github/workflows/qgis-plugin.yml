@@ -1,0 +1,57 @@
+name: QGIS plugin
+
+on:
+  push:
+    paths: ["qgis_plugin/**", ".github/workflows/qgis-plugin.yml"]
+  pull_request:
+    paths: ["qgis_plugin/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        tag: [ltr, latest]
+    container: qgis/qgis:${{ matrix.tag }}
+    env:
+      QT_QPA_PLATFORM: offscreen
+      LC_ALL: C.UTF-8
+    steps:
+      - uses: actions/checkout@v4
+      - run: apt-get update -qq && apt-get install -y -qq p7zip-full
+      - run: python3 qgis_plugin/tests/run_in_qgis.py
+
+  windows:
+    runs-on: windows-latest
+    env:
+      QT_QPA_PLATFORM: offscreen
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - run: choco install qgis-ltr -y --no-progress --timeout 3000
+      - shell: cmd
+        run: |
+          for /d %%d in ("C:\Program Files\QGIS*") do set "Q=%%d"
+          dir /b "%Q%\bin\python-qgis*"
+          call "%Q%\bin\python-qgis-ltr.bat" qgis_plugin\tests\run_in_qgis.py
+
+  macos:
+    runs-on: macos-latest
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install --cask qgis
+      - run: |
+          APP=$(ls -d /Applications/QGIS*.app | head -1); echo "$APP"
+          PY=$(ls "$APP"/Contents/MacOS/python3* "$APP"/Contents/MacOS/bin/python3* 2>/dev/null | head -1)
+          export PYTHONPATH="$APP/Contents/Resources/python:$APP/Contents/Resources/qgis/python"
+          find "$APP" -name "proj.db" | head
+          export PROJ_DATA=$(dirname "$(find "$APP" -name proj.db | head -1)")
+          export GDAL_DATA=$(dirname "$(find "$APP" -name gdalvrt.xsd | head -1)")
+          "$PY" qgis_plugin/tests/run_in_qgis.py

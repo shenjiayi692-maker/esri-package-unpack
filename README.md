@@ -167,6 +167,12 @@ builds a real file geodatabase, packs it like an `.lpkx` and converts it; it run
 - Packages that only reference data on a server (enterprise geodatabase or web service) contain no
   data to extract.
 
+## QGIS plugin
+
+[`qgis_plugin/`](https://github.com/shenjiayi692-maker/esri-package-unpack/tree/main/qgis_plugin)
+contains LPK/MPK Loader, a plugin that opens these packages directly in QGIS (menu, toolbar button or
+drag and drop).
+
 ## No install? Use GeoUnpack in the browser
 
 If you do not want to install Python, 7-Zip or GDAL, [GeoUnpack](https://geounpack.com/) does the
