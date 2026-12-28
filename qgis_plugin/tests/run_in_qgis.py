@@ -196,7 +196,7 @@ cut.write_bytes(package.read_bytes()[:2000])
 try:
     unpack.unpack_next_to(cut)
     check("cut-off download is refused", False)
-except unpack.UnpackError as exc:
+except unpack.UnpackError:
     check("cut-off download is refused", True)
 check("nothing left behind after an error",
       not list(work.glob(".unpacking_*")) and not (work / "cut_unpacked").exists())
@@ -233,12 +233,12 @@ def choose_all(sublayers, folder, title):
 plugin.ask_layers = choose_all
 check("drop starts", handler.handleFileDrop(str(package)))
 wait(plugin.tasks[0])
-names = sorted(l.name() for l in QgsProject.instance().mapLayers().values())
-counts = {l.name(): l.featureCount() for l in QgsProject.instance().mapLayers().values()}
+names = sorted(x.name() for x in QgsProject.instance().mapLayers().values())
+counts = {x.name(): x.featureCount() for x in QgsProject.instance().mapLayers().values()}
 check("dialog offers every layer once", offered == [(4, 4)], str(offered))
 check("layers in the project", len(names) == 4, str(counts))
 check("feature counts", sorted(counts.values()) == [1, 2, 3, 5])
-wells = next(l for l in QgsProject.instance().mapLayers().values() if "wells" in l.name())
+wells = next(x for x in QgsProject.instance().mapLayers().values() if "wells" in x.name())
 check("CRS and accents survive", wells.crs().authid() == "EPSG:26910"
       and next(wells.getFeatures())["label"] == "é 0", wells.crs().authid())
 group = QgsProject.instance().layerTreeRoot().children()[0]

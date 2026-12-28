@@ -48,7 +48,9 @@ QT_QPA_PLATFORM=offscreen python qgis_plugin/tests/run_in_qgis.py
 ```
 
 It needs a Python that can `import qgis`. The test builds its own small geodatabases and packages.
-GitHub Actions runs it with QGIS on Linux and Windows. macOS has not been tested yet.
+`real_packages.py` in the same folder does the
+same with six public packages from ArcGIS Online. GitHub Actions runs both with QGIS on Linux, Windows and
+macOS.
 
 ## No QGIS on this computer?
 
