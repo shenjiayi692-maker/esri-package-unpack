@@ -22,7 +22,7 @@ jobs:
       QT_QPA_PLATFORM: offscreen
       LC_ALL: C.UTF-8
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: apt-get update -qq && apt-get install -y -qq p7zip-full
       - run: python3 qgis_plugin/tests/run_in_qgis.py
 
@@ -32,7 +32,7 @@ jobs:
       QT_QPA_PLATFORM: offscreen
       PYTHONUTF8: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: choco install qgis-ltr -y --no-progress --timeout 3000
       - shell: cmd
         run: |
@@ -45,13 +45,20 @@ jobs:
     env:
       QT_QPA_PLATFORM: offscreen
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: brew install --cask qgis
       - run: |
           APP=$(ls -d /Applications/QGIS*.app | head -1); echo "$APP"
-          PY=$(ls "$APP"/Contents/MacOS/python3* "$APP"/Contents/MacOS/bin/python3* 2>/dev/null | head -1)
-          export PYTHONPATH="$APP/Contents/Resources/python:$APP/Contents/Resources/qgis/python"
-          find "$APP" -name "proj.db" | head
+          PY=$(ls "$APP"/Contents/MacOS/python3* 2>/dev/null | head -1)
+          STD=$(dirname "$(find "$APP" -type d -name encodings | head -1)")
+          SITE=$(dirname "$(find "$APP" -type d -name osgeo | head -1)")
+          QPY=$(dirname "$(find "$APP" -type d -path '*python/qgis' | head -1)")
+          export PYTHONPATH="$QPY:$SITE:$STD:$STD/lib-dynload"
           export PROJ_DATA=$(dirname "$(find "$APP" -name proj.db | head -1)")
           export GDAL_DATA=$(dirname "$(find "$APP" -name gdalvrt.xsd | head -1)")
+          export QT_QPA_PLATFORM_PLUGIN_PATH=$(dirname "$(find "$APP" -name 'libqoffscreen*' | head -1)")
+          export QT_PLUGIN_PATH=$(dirname "$QT_QPA_PLATFORM_PLUGIN_PATH")
+          export QGIS_PREFIX_PATH="$APP/Contents/MacOS"
+          env | grep -E "PYTHON|_DATA|QT_|QGIS"
+          if [ "$QT_QPA_PLATFORM_PLUGIN_PATH" = "." ]; then export QT_QPA_PLATFORM=cocoa; unset QT_QPA_PLATFORM_PLUGIN_PATH QT_PLUGIN_PATH; fi
           "$PY" qgis_plugin/tests/run_in_qgis.py
