@@ -25,6 +25,7 @@ jobs:
       - uses: actions/checkout@v5
       - run: apt-get update -qq && apt-get install -y -qq p7zip-full
       - run: python3 qgis_plugin/tests/run_in_qgis.py
+      - run: python3 qgis_plugin/tests/real_packages.py
 
   windows:
     runs-on: windows-latest
@@ -39,6 +40,8 @@ jobs:
           for /d %%d in ("C:\Program Files\QGIS*") do set "Q=%%d"
           dir /b "%Q%\bin\python-qgis*"
           call "%Q%\bin\python-qgis-ltr.bat" qgis_plugin\tests\run_in_qgis.py
+          if errorlevel 1 exit /b 1
+          call "%Q%\bin\python-qgis-ltr.bat" qgis_plugin\tests\real_packages.py
 
   macos:
     runs-on: macos-15
@@ -62,3 +65,4 @@ jobs:
           env | grep -E "PYTHON|_DATA|QT_|QGIS"
           if [ "$QT_QPA_PLATFORM_PLUGIN_PATH" = "." ]; then export QT_QPA_PLATFORM=cocoa; unset QT_QPA_PLATFORM_PLUGIN_PATH QT_PLUGIN_PATH; fi
           "$PY" qgis_plugin/tests/run_in_qgis.py
+          "$PY" qgis_plugin/tests/real_packages.py
