@@ -10,6 +10,7 @@ email=hello@geounpack.com
 about=QGIS reads file geodatabases, but not the layer and map packages they are often sent in. This plugin unpacks a .lpk, .lpkx, .mpk or .mpkx file into a folder next to it, finds the geodatabases, shapefiles and rasters inside, and lets you choose which layers to add. Use Vector > LPK/MPK Loader, the toolbar button, or drag a package onto the map.
     Everything runs on your computer and nothing is uploaded.
     Requirements: packages are 7-Zip archives, so something on the computer must be able to unpack them. The plugin tries an installed 7-Zip first, then the tar program that comes with Windows and macOS, then GDAL. On Linux, or if unpacking fails, install 7-Zip (Linux package 7zip or p7zip-full).
+    Tested on Windows and Linux with QGIS 3.44 and QGIS 4. Not tested on macOS yet.
     Limits: colours, labels and map layouts (.lyr, .lyrx, .mxd, .mapx) are not converted. Tile packages (.tpk, .vtpk) and project packages (.ppkx) are not supported. Packages that only point to a web service or an enterprise database contain no data to load.
     The same author makes GeoUnpack, a browser converter for these files for people who cannot install software: https://geounpack.com/open-lpk-in-qgis/
     Not affiliated with or endorsed by Esri.
